@@ -28,5 +28,7 @@ jobs:
           mkdir -p database
           touch database/database.sqlite
           php artisan key:generate --force
-      - name: Run feature and unit tests
+      - name: Run Laravel feature tests
         run: php artisan test
+      - name: Test the static Pages generator
+        run: python3 -m unittest discover -s tests_static -v

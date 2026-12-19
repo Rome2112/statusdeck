@@ -1,16 +1,27 @@
 # StatusDeck
 
-StatusDeck is a self-hostable public status dashboard for HTTP/HTTPS endpoints. It is built with Laravel 12, PHP 8.3+, SQLite, Blade, and vanilla JavaScript/CSS; there is no frontend build step or external CDN.
+StatusDeck has two ways to run:
 
-## Quick start with Docker
+- **GitHub Pages:** a static, publicly hosted dashboard at [rome2112.github.io/statusdeck](https://rome2112.github.io/statusdeck/). GitHub Actions checks endpoints every five minutes and publishes the latest status, recent history, incidents, JSON report, and SVG badges.
+- **Self-hosted Laravel:** a full dashboard with monitor create/edit/delete controls, manual checks, JSON API, and SQLite persistence.
+
+## Enable GitHub Pages
+
+The `Publish StatusDeck Pages` workflow publishes on pushes to `main`, manual dispatch, and a five-minute schedule. It tries to enable Pages automatically; if GitHub requires owner approval, open **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+
+GitHub Pages only serves static files; it cannot run PHP or Laravel. The Pages version therefore has no live CRUD or manual check endpoint. To change its monitors, edit [`monitors.json`](monitors.json) and push to `main`. The static status JSON is at `/statusdeck/status.json`, with badges under `/statusdeck/badge/`.
+
+## Run the full Laravel app
+
+With Docker:
 
 ```sh
 docker compose up --build
 ```
 
-Open [http://localhost:8080](http://localhost:8080). The container creates its application key, migrates and seeds SQLite, starts the web server, and checks due monitors every five seconds. Set `STATUSDECK_PORT` to choose another host port.
+Open [http://localhost:8080](http://localhost:8080). The container creates its key, migrates and seeds SQLite, starts the web server, and checks due monitors in the background. Set `STATUSDECK_PORT` to use another host port.
 
-## Run with PHP
+With PHP 8.3+:
 
 ```sh
 composer install
@@ -22,20 +33,8 @@ php artisan migrate --seed
 php artisan serve
 ```
 
-In another terminal, run `php artisan schedule:work` for recurring checks, or run `php artisan statusdeck:check` to check monitors that are due. Use `php artisan statusdeck:check --all` to check every monitor immediately.
-
-## Features
-
-- Responsive dark status dashboard with overall health, monitor cards, 30-check sparklines, 24-hour uptime, incident history, and recent check logs.
-- Inline create, edit, and delete controls; public monitor writes are rate-limited.
-- JSON summary at `/api/status` and SVG badges at `/badge/{id}.svg`.
-- Checks use verified TLS, bounded timeouts, redirect validation, and public-address-only targets to prevent requests to private/local networks.
-- Example monitors are seeded automatically. Adjust or remove them from the dashboard.
+In another terminal, run `php artisan schedule:work` for recurring checks, or `php artisan statusdeck:check --all` to check every monitor immediately.
 
 ## License
 
-This project is released under [CC0 1.0 Universal](LICENSE).
-
-## Hosting note
-
-GitHub Pages only serves static files and cannot run PHP or Laravel. Host StatusDeck on a container/PHP service such as Railway, Render, Fly.io, or a VPS.
+Released under [CC0 1.0 Universal](LICENSE).
